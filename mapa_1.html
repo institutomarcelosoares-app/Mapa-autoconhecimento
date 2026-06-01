@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Mapa de Autoconhecimento</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --dark: #1A1A18;
+    --mid: #6B6860;
+    --light: #B8B5AE;
+    --border: #E8E5DF;
+    --accent-1: #7F77DD;
+    --accent-2: #D85A30;
+    --accent-3: #1D9E75;
+    --accent-4: #BA7517;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--dark);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .phone {
+    width: 100%;
+    max-width: 420px;
+    min-height: 100vh;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* SCREENS */
+  .screen { display: none; flex-direction: column; min-height: 100vh; }
+  .screen.active { display: flex; }
+
+  /* PROGRESS */
+  .prog-wrap { height: 2px; background: var(--border); position: relative; }
+  .prog-bar { height: 100%; background: var(--dark); transition: width .4s ease; width: 0%; }
+
+  /* TOPBAR */
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 0; }
+  .back-btn { background: none; border: none; cursor: pointer; color: var(--mid); font-size: 13px; font-family: 'DM Sans', sans-serif; display: flex; align-items: center; gap: 6px; padding: 0; }
+  .step-indicator { font-size: 12px; color: var(--light); }
+
+  /* BODY */
+  .s-body { flex: 1; padding: 28px 24px 16px; overflow-y: auto; }
+  .s-foot { padding: 12px 24px 36px; }
+
+  /* TYPOGRAPHY */
+  .eyebrow { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--light); margin-bottom: 12px; }
+  .display { font-family: 'Playfair Display', serif; font-size: 28px; line-height: 1.2; margin-bottom: 14px; }
+  .display em { font-style: italic; color: var(--mid); }
+  .body-text { font-size: 14px; color: var(--mid); line-height: 1.75; margin-bottom: 20px; }
+
+  /* FEATURES */
+  .feat-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; }
+  .feat-item { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--mid); }
+  .feat-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--dark); flex-shrink: 0; }
+
+  /* BUTTONS */
+  .btn-main { width: 100%; padding: 16px; background: var(--dark); color: white; border: none; border-radius: var(--radius); font-size: 15px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; letter-spacing: .01em; transition: opacity .15s; }
+  .btn-main:hover { opacity: .88; }
+  .btn-main:disabled { opacity: .3; cursor: default; }
+  .btn-ghost { width: 100%; padding: 14px; background: transparent; color: var(--dark); border: 1px solid var(--border); border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; margin-top: 10px; transition: background .15s; }
+  .btn-ghost:hover { background: var(--border); }
+
+  /* INPUTS */
+  .inp-group { margin-bottom: 16px; }
+  .inp-label { font-size: 12px; font-weight: 500; color: var(--mid); margin-bottom: 6px; display: block; }
+  .inp { width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; color: var(--dark); background: var(--surface); font-family: 'DM Sans', sans-serif; outline: none; transition: border-color .15s; }
+  .inp:focus { border-color: var(--dark); }
+  .inp-textarea { resize: none; min-height: 80px; line-height: 1.6; }
+  select.inp { appearance: none; cursor: pointer; }
+
+  /* BLOCK CHIP */
+  .block-chip { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 500; padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border); color: var(--mid); margin-bottom: 18px; background: var(--surface); }
+
+  /* QUESTION */
+  .q-num { font-size: 11px; color: var(--light); margin-bottom: 8px; font-weight: 500; }
+  .q-text { font-family: 'Playfair Display', serif; font-size: 20px; line-height: 1.4; margin-bottom: 24px; color: var(--dark); }
+
+  /* OPTIONS */
+  .opt { display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 8px; cursor: pointer; background: var(--surface); text-align: left; font-size: 13px; color: var(--mid); line-height: 1.5; transition: all .15s; font-family: 'DM Sans', sans-serif; }
+  .opt:hover { border-color: #C5C2BB; color: var(--dark); }
+  .opt.sel { border-color: var(--dark); color: var(--dark); background: #F0EDE6; }
+  .opt-radio { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border); flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all .15s; }
+  .opt.sel .opt-radio { border-color: var(--dark); background: var(--dark); }
+  .opt.sel .opt-radio::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: white; display: block; }
+
+  /* SCALE */
+  .scale-wrap { display: flex; gap: 8px; margin-bottom: 8px; }
+  .scale-btn { flex: 1; padding: 12px 6px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; cursor: pointer; background: var(--surface); color: var(--mid); font-family: 'DM Sans', sans-serif; transition: all .15s; text-align: center; }
+  .scale-btn:hover { border-color: #C5C2BB; }
+  .scale-btn.sel { border-color: var(--dark); background: var(--dark); color: white; }
+  .scale-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--light); }
+
+  /* LOADING */
+  .loading-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px; text-align: center; }
+  .loader { width: 44px; height: 44px; border: 1.5px solid var(--border); border-top-color: var(--dark); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 28px; }
+  .loading-title { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 10px; }
+  .loading-sub { font-size: 13px; color: var(--mid); line-height: 1.7; max-width: 260px; }
+
+  /* RESULT */
+  .result-cover { background: var(--dark); padding: 36px 24px 28px; color: white; }
+  .result-cover .eyebrow { color: #666660; }
+  .result-name { font-family: 'Playfair Display', serif; font-size: 30px; color: white; margin-bottom: 4px; }
+  .result-date { font-size: 13px; color: #666660; margin-bottom: 22px; }
+  .result-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .result-chip { font-size: 11px; font-weight: 500; padding: 4px 12px; border-radius: 20px; border: 1px solid #333330; color: #B8B5AE; }
+
+  .result-section { padding: 24px; border-bottom: 1px solid var(--border); }
+  .result-section:last-child { border-bottom: none; }
+  .result-section .eyebrow { color: var(--light); }
+  .result-section-title { font-family: 'Playfair Display', serif; font-size: 20px; margin-bottom: 16px; }
+
+  /* BARS */
+  .temp-item { margin-bottom: 16px; }
+  .temp-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+  .temp-name { font-size: 13px; font-weight: 500; }
+  .temp-desc { font-size: 11px; color: var(--light); margin-top: 1px; }
+  .temp-pct { font-size: 16px; font-weight: 500; }
+  .bar-track { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 2px; width: 0; transition: width 1.2s ease; }
+
+  /* INSIGHT */
+  .insight-card { background: var(--dark); border-radius: var(--radius); padding: 20px; margin-top: 18px; }
+  .insight-label { font-size: 10px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: #555552; margin-bottom: 10px; }
+  .insight-text { font-family: 'Playfair Display', serif; font-size: 15px; color: #C8C5BE; line-height: 1.7; font-style: italic; }
+
+  /* STRENGTHS */
+  .strength-item { padding: 14px 16px; background: #F0EDE6; border-radius: var(--radius-sm); margin-bottom: 8px; }
+  .strength-name { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .strength-body { font-size: 12px; color: var(--mid); line-height: 1.6; }
+
+  /* LETTER */
+  .letter-wrap { background: var(--surface); border-radius: var(--radius); padding: 24px; border: 1px solid var(--border); }
+  .letter-to { font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 20px; }
+  .letter-body { font-size: 13px; color: var(--mid); line-height: 1.85; }
+  .letter-body p { margin-bottom: 14px; }
+  .letter-body p:last-child { margin-bottom: 0; }
+  .letter-sig { margin-top: 24px; font-size: 13px; color: var(--mid); }
+  .letter-sig strong { color: var(--dark); font-weight: 500; display: block; margin-top: 4px; }
+
+  /* SHARE */
+  .share-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; font-weight: 500; cursor: pointer; background: transparent; color: var(--dark); font-family: 'DM Sans', sans-serif; margin-top: 10px; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* FADE IN */
+  .fade-in { animation: fadeIn .4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="phone">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- TELA 0: BOAS-VINDAS                        -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="screen active fade-in" id="s-welcome">
+  <div class="s-body" style="padding-top: 52px;">
+    <div class="eyebrow">Mapa de Autoconhecimento</div>
+    <div class="display">Descubra quem você é <em>de verdade.</em></div>
+    <p class="body-text">Não é um teste. É um espelho — construído com profundidade clínica e entregue com a precisão de quem estuda o ser humano há décadas.</p>
+    <div class="feat-list">
+      <div class="feat-item"><div class="feat-dot"></div>20 a 30 minutos de jornada</div>
+      <div class="feat-item"><div class="feat-dot"></div>Relatório completo e personalizado</div>
+      <div class="feat-item"><div class="feat-dot"></div>Suas respostas são confidenciais</div>
+      <div class="feat-item"><div class="feat-dot"></div>Uma experiência que você vai querer compartilhar</div>
+    </div>
+  </div>
+  <div class="s-foot">
+    <button class="btn-main" onclick="go('s-cadastro')">Começar agora</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- TELA 1: CADASTRO                           -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="screen" id="s-cadastro">
+  <div class="prog-wrap"><div class="prog-bar" style="width:5%"></div></div>
+  <div class="topbar">
+    <button class="back-btn" onclick="go('s-welcome')">← Voltar</button>
+    <span class="step-indicator">Perfil</span>
+  </div>
+  <div class="s-body">
+    <div class="eyebrow" style="margin-top:20px;">Antes de começar</div>
+    <div class="display" style="font-size:22px;">Nos conte um pouco sobre você.</div>
+
+    <div class="inp-group">
+      <label class="inp-label">Seu nome completo</label>
+      <input class="inp" type="text" id="nome" placeholder="Como você se chama?">
+    </div>
+    <div class="inp-group">
+      <label class="inp-label">Como gosta de ser chamado(a)?</label>
+      <input class="inp" type="text" id="apelido" placeholder="Primeiro nome ou apelido">
+    </div>
+    <div class="inp-group">
+      <label class="inp-label">Idade</label>
+      <input class="inp" type="number" id="idade" placeholder="Sua idade" min="16" max="99">
+    </div>
+    <div class="inp-group">
+      <label class="inp-label">Estado civil</label>
+      <select class="inp" id="estado_civil">
+        <option value="">Selecione...</option>
+        <option>Solteiro(a)</option>
+        <option>Casado(a) / União estável</option>
+        <option>Divorciado(a)</option>
+        <option>Viúvo(a)</option>
+        <option>Em relacionamento</option>
+      </select>
+    </div>
+    <div class="inp-group">
+      <label class="inp-label">Tem filhos?</label>
+      <select class="inp" id="filhos">
+        <option value="">Selecione...</option>
+        <option>Não</option>
+        <option>Sim, 1 filho</option>
+        <option>Sim, 2 filhos</option>
+        <option>Sim, 3 ou mais</option>
+      </select>
+    </div>
+    <div class="inp-group">
+      <label class="inp-label">O que te trouxe até aqui? <span style="color:var(--light)">(opcional)</span></label>
+      <textarea class="inp inp-textarea" id="motivacao" placeholder="Escreva livremente — não existe resposta certa"></textarea>
+    </div>
+  </div>
+  <div class="s-foot">
+    <button class="btn-main" onclick="validarCadastro()">Continuar</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- TELA 2: PERGUNTAS (dinâmica)               -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="screen" id="s-perguntas">
+  <div class="prog-wrap"><div class="prog-bar" id="prog-perguntas" style="width:5%"></div></div>
+  <div class="topbar">
+    <button class="back-btn" onclick="voltarPergunta()">← Voltar</button>
+    <span class="step-indicator" id="step-label">1 de 54</span>
+  </div>
+  <div class="s-body fade-in" id="q-body">
+    <!-- gerado dinamicamente -->
+  </div>
+  <div class="s-foot">
+    <button class="btn-main" id="btn-continuar" onclick="avancarPergunta()" disabled>Continuar</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- TELA 3: LOADING                            -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="screen" id="s-loading">
+  <div class="loading-wrap">
+    <div class="loader"></div>
+    <div class="loading-title" id="loading-msg">Lendo suas respostas...</div>
+    <p class="loading-sub" id="loading-sub">Estamos construindo algo que foi feito especialmente para você.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- TELA 4: RESULTADO                          -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="screen" id="s-resultado">
+  <!-- gerado dinamicamente -->
+</div>
+
+</div><!-- /phone -->
+
+<script>
+// ═══════════════════════════════════════════════════
+// DADOS DO QUESTIONÁRIO
+// ═══════════════════════════════════════════════════
+
+const PERGUNTAS = [
+  // TEMPERAMENTO (A=Colérico B=Melancólico C=Fleumático D=Sanguíneo)
+  { id:1, bloco:'natureza', label:'Sua natureza', q:'Quando algo dá errado no trabalho, sua primeira reação é:', tipo:'opcoes', opts:[
+    {t:'A', txt:'Agir imediatamente para resolver'},{t:'B', txt:'Analisar com calma o que aconteceu'},
+    {t:'C', txt:'Esperar a situação se assentar'},{t:'D', txt:'Buscar alguém para conversar'}]},
+  { id:2, bloco:'natureza', label:'Sua natureza', q:'Em um grupo, você naturalmente tende a:', tipo:'opcoes', opts:[
+    {t:'A', txt:'Liderar e tomar decisões'},{t:'B', txt:'Observar e analisar antes de agir'},
+    {t:'C', txt:'Ouvir, apoiar e manter a harmonia'},{t:'D', txt:'Animar, conectar e alegrar o ambiente'}]},
+  { id:3, bloco:'natureza', label:'Sua natureza', q:'Como você costuma lidar com críticas?', tipo:'opcoes', opts:[
+    {t:'A', txt:'Fico na defensiva ou rebato rapidamente'},{t:'B', txt:'Analiso profundamente e me cobro muito'},
+    {t:'C', txt:'Aceito com calma, mas guardo internamente'},{t:'D', txt:'Me abalo no momento, mas supero rápido'}]},
+  { id:4, bloco:'natureza', label:'Sua natureza', q:'Quando precisa tomar uma decisão importante, você:', tipo:'opcoes', opts:[
+    {t:'A', txt:'Decide rápido e assume as consequências'},{t:'B', txt:'Pesquisa muito antes de concluir'},
+    {t:'C', txt:'Consulta outras pessoas e busca consenso'},{t:'D', txt:'Segue o instinto e a empolgação do momento'}]},
+  { id:5, bloco:'natureza', label:'Sua natureza', q:'Seu ritmo natural de trabalho é:', tipo:'opcoes', opts:[
+    {t:'A', txt:'Intenso e focado em resultados rápidos'},{t:'B', txt:'Metódico, detalhado e cuidadoso'},
+    {t:'C', txt:'Constante, estável e sem grandes sobressaltos'},{t:'D', txt:'Variado — funciono bem em surtos de energia'}]},
+  { id:6, bloco:'natureza', label:'Sua natureza', q:'Em situações de conflito, você tende a:', tipo:'opcoes', opts:[
+    {t:'A', txt:'Enfrentar diretamente e resolver na hora'},{t:'B', txt:'Analisar a situação antes de se posicionar'},
+    {t:'C', txt:'Evitar o conflito e buscar conciliação'},{t:'D', txt:'Tentar aliviar a tensão com humor ou leveza'}]},
+  { id:7, bloco:'natureza', label:'Sua natureza', q:'Sua organização pessoal é:', tipo:'opcoes', opts:[
+    {t:'A', txt:'Funcional — organizo o suficiente pra agir rápido'},{t:'B', txt:'Minuciosa — tenho sistema para quase tudo'},
+    {t:'C', txt:'Simples e estável — mudo pouco minha rotina'},{t:'D', txt:'Flexível — não gosto de muita rigidez'}]},
+  { id:8, bloco:'natureza', label:'Sua natureza', q:'Como você se comporta em situações de pressão?', tipo:'opcoes', opts:[
+    {t:'A', txt:'Fico mais focado(a) e determinado(a)'},{t:'B', txt:'Fico ansioso(a) e exigente comigo mesmo(a)'},
+    {t:'C', txt:'Mantenho a calma e sigo o plano'},{t:'D', txt:'Fico agitado(a) mas busco soluções criativas'}]},
+  { id:9, bloco:'natureza', label:'Sua natureza', q:'No que se refere à sociabilidade, você se considera:', tipo:'opcoes', opts:[
+    {t:'A', txt:'Assertivo(a) — sei o que quero e demonstro'},{t:'B', txt:'Reservado(a) — prefiro poucos vínculos profundos'},
+    {t:'C', txt:'Pacífico(a) — me dou bem com todo tipo de pessoa'},{t:'D', txt:'Expansivo(a) — adoro conhecer gente nova'}]},
+  { id:10, bloco:'natureza', label:'Sua natureza', q:'Quando começa um projeto novo, você:', tipo:'opcoes', opts:[
+    {t:'A', txt:'Vai direto à ação sem precisar de muitos detalhes'},{t:'B', txt:'Planeja cada etapa antes de começar'},
+    {t:'C', txt:'Prefere entender o processo antes de se comprometer'},{t:'D', txt:'Se empolga com a ideia e mergulha com entusiasmo'}]},
+  { id:11, bloco:'natureza', label:'Sua natureza', q:'Sua persistência diante de obstáculos é:', tipo:'opcoes', opts:[
+    {t:'A', txt:'Alta — não desisto facilmente quando quero algo'},{t:'B', txt:'Alta — mas carrego o peso internamente'},
+    {t:'C', txt:'Constante — avanço devagar mas não paro'},{t:'D', txt:'Variável — depende do meu nível de motivação'}]},
+  { id:12, bloco:'natureza', label:'Sua natureza', q:'Quando termina uma fase importante da vida, você:', tipo:'opcoes', opts:[
+    {t:'A', txt:'Já está pensando no próximo desafio'},{t:'B', txt:'Analisa profundamente o que viveu e aprendeu'},
+    {t:'C', txt:'Valoriza a estabilidade e o que construiu'},{t:'D', txt:'Celebra intensamente e compartilha com todos'}]},
+
+  // MOTIVAÇÃO (T1-T9 eneagrama)
+  { id:13, bloco:'motivacao', label:'O que te move', q:'O que te tira mais o sono emocionalmente?', tipo:'opcoes', opts:[
+    {t:'1', txt:'Errar, ser imperfeito(a) ou agir de forma errada'},{t:'2', txt:'Não ser amado(a) ou não ser necessário(a)'},
+    {t:'3', txt:'Fracassar ou ser visto(a) como incompetente'},{t:'4', txt:'Ser comum, superficial ou sem identidade única'},
+    {t:'5', txt:'Ser invadido(a) ou ficar sem recursos internos'},{t:'6', txt:'Ser abandonado(a) ou ficar sem suporte'},
+    {t:'7', txt:'Ser limitado(a) ou perder a liberdade'},{t:'8', txt:'Ser controlado(a) ou parecer fraco(a)'},
+    {t:'9', txt:'Conflito, ruptura ou perda de paz interna'}]},
+  { id:14, bloco:'motivacao', label:'O que te move', q:'Quando conquista algo importante, o que você sente primeiro?', tipo:'opcoes', opts:[
+    {t:'1', txt:'Alívio — finalmente fiz certo'},{t:'2', txt:'Gratidão — consegui ajudar ou ser reconhecido(a)'},
+    {t:'3', txt:'Satisfação — provei minha competência'},{t:'4', txt:'Nostalgia — já quero algo mais profundo'},
+    {t:'5', txt:'Indiferença — já estou pensando no que vem depois'},{t:'6', txt:'Alívio — estava com medo de não conseguir'},
+    {t:'7', txt:'Alegria imediata e vontade de comemorar'},{t:'8', txt:'Poder — sinto que tenho o controle'},
+    {t:'9', txt:'Paz — está tudo bem agora'}]},
+  { id:15, bloco:'motivacao', label:'O que te move', q:'Nas relações, o que você naturalmente mais oferece?', tipo:'opcoes', opts:[
+    {t:'1', txt:'Honestidade e padrões claros'},{t:'2', txt:'Cuidado, atenção e apoio emocional'},
+    {t:'3', txt:'Competência e resultados concretos'},{t:'4', txt:'Profundidade, empatia e presença única'},
+    {t:'5', txt:'Conhecimento, análise e independência'},{t:'6', txt:'Lealdade e comprometimento'},
+    {t:'7', txt:'Energia, otimismo e novas perspectivas'},{t:'8', txt:'Proteção, força e direção'},
+    {t:'9', txt:'Harmonia, paciência e estabilidade'}]},
+  { id:16, bloco:'motivacao', label:'O que te move', q:'Como você reage quando sente que não é suficiente?', tipo:'opcoes', opts:[
+    {t:'1', txt:'Me cobro mais e trabalho até acertar'},{t:'2', txt:'Faço mais pelos outros para ser valorizado(a)'},
+    {t:'3', txt:'Me esforço mais para provar meu valor'},{t:'4', txt:'Sinto uma dor profunda de não ser único(a) o suficiente'},
+    {t:'5', txt:'Me retiro e busco entender sozinho(a)'},{t:'6', txt:'Fico ansioso(a) e busco reasseguramento'},
+    {t:'7', txt:'Distraio com novas atividades ou planos'},{t:'8', txt:'Fico na defensiva e reforço minha posição'},
+    {t:'9', txt:'Entro em colapso interno mas pareço tranquilo(a)'}]},
+  { id:17, bloco:'motivacao', label:'O que te move', q:'O que mais te motiva a agir no dia a dia?', tipo:'opcoes', opts:[
+    {t:'1', txt:'Fazer a coisa certa e melhorar o mundo'},{t:'2', txt:'Sentir que fiz diferença na vida de alguém'},
+    {t:'3', txt:'Atingir metas e ser reconhecido(a) pelo sucesso'},{t:'4', txt:'Expressar quem eu realmente sou'},
+    {t:'5', txt:'Entender profundamente como as coisas funcionam'},{t:'6', txt:'Ter segurança e saber que posso confiar'},
+    {t:'7', txt:'Explorar possibilidades e viver experiências novas'},{t:'8', txt:'Ter controle e impacto sobre o que acontece'},
+    {t:'9', txt:'Manter a paz e o bem-estar de todos'}]},
+  { id:18, bloco:'motivacao', label:'O que te move', q:'Qual frase mais ressoa com você?', tipo:'opcoes', opts:[
+    {t:'1', txt:'Eu preciso ser perfeito(a) para ser bom(boa)'},{t:'2', txt:'Eu preciso ser amado(a) para existir'},
+    {t:'3', txt:'Eu preciso ter sucesso para ter valor'},{t:'4', txt:'Eu preciso ser especial para importar'},
+    {t:'5', txt:'Eu preciso entender para me sentir seguro(a)'},{t:'6', txt:'Eu preciso de apoio para enfrentar o mundo'},
+    {t:'7', txt:'Eu preciso de liberdade para ser feliz'},{t:'8', txt:'Eu preciso de força para não ser vulnerável'},
+    {t:'9', txt:'Eu preciso de paz para existir'}]},
+  { id:19, bloco:'motivacao', label:'O que te move', q:'Como você lida com a raiva?', tipo:'opcoes', opts:[
+    {t:'1', txt:'Reprimo e redireciono para algo produtivo'},{t:'2', txt:'Sinto, mas raramente expresso — não quero magoar'},
+    {t:'3', txt:'Canalizo para competir e superar o obstáculo'},{t:'4', txt:'Sinto profundamente mas expresso de forma indireta'},
+    {t:'5', txt:'Me afasto e processo sozinho(a)'},{t:'6', txt:'Questiono e fico na defensiva'},
+    {t:'7', txt:'Ignoro rapidamente e busco o próximo passo'},{t:'8', txt:'Expresso diretamente — não escondo o que sinto'},
+    {t:'9', txt:'Evito ao máximo — prefiro abrir mão do que gerar conflito'}]},
+  { id:20, bloco:'motivacao', label:'O que te move', q:'Qual é o seu maior medo nos relacionamentos íntimos?', tipo:'opcoes', opts:[
+    {t:'1', txt:'Ser criticado(a) como imperfeito(a)'},{t:'2', txt:'Não ser amado(a) de volta com a mesma intensidade'},
+    {t:'3', txt:'Ser visto(a) como incompetente ou fraco(a)'},{t:'4', txt:'Ser mal compreendido(a) na minha essência'},
+    {t:'5', txt:'Perder minha autonomia ou ser sufocado(a)'},{t:'6', txt:'Ser abandonado(a) ou traído(a)'},
+    {t:'7', txt:'Perder a liberdade ou ficar preso(a)'},{t:'8', txt:'Ser controlado(a) ou dominado(a)'},
+    {t:'9', txt:'Gerar conflito ou romper a harmonia'}]},
+  { id:21, bloco:'motivacao', label:'O que te move', q:'Qual palavra melhor descreve o que você mais busca na vida?', tipo:'opcoes', opts:[
+    {t:'1', txt:'Integridade'},{t:'2', txt:'Amor'},{t:'3', txt:'Sucesso'},{t:'4', txt:'Autenticidade'},
+    {t:'5', txt:'Conhecimento'},{t:'6', txt:'Segurança'},{t:'7', txt:'Liberdade'},{t:'8', txt:'Força'},{t:'9', txt:'Paz'}]},
+
+  // DISC (D I S C)
+  { id:22, bloco:'acao', label:'Como você age', q:'Diante de uma meta desafiadora, você:', tipo:'opcoes', opts:[
+    {t:'D', txt:'Vai de cabeça — desafio te motiva'},{t:'I', txt:'Engaja outras pessoas e parte com entusiasmo'},
+    {t:'S', txt:'Planeja com calma antes de se comprometer'},{t:'C', txt:'Verifica os riscos e as variáveis antes de agir'}]},
+  { id:23, bloco:'acao', label:'Como você age', q:'Em reuniões ou encontros em grupo, você tende a:', tipo:'opcoes', opts:[
+    {t:'D', txt:'Tomar a palavra e conduzir a discussão'},{t:'I', txt:'Animar o ambiente e conectar as pessoas'},
+    {t:'S', txt:'Garantir que todos sejam ouvidos'},{t:'C', txt:'Verificar se o processo está sendo seguido'}]},
+  { id:24, bloco:'acao', label:'Como você age', q:'Sua velocidade de decisão costuma ser:', tipo:'opcoes', opts:[
+    {t:'D', txt:'Rápida — prefiro decidir e ajustar depois'},{t:'I', txt:'Rápida — confio no meu feeling e nas pessoas'},
+    {t:'S', txt:'Moderada — gosto de ter clareza antes'},{t:'C', txt:'Cuidadosa — preciso de dados e análise'}]},
+  { id:25, bloco:'acao', label:'Como você age', q:'Como você reage a mudanças inesperadas?', tipo:'opcoes', opts:[
+    {t:'D', txt:'Adapto rápido e vejo como aproveitar'},{t:'I', txt:'Fico animado(a) — novas possibilidades me empolgam'},
+    {t:'S', txt:'Preciso de tempo para me ajustar'},{t:'C', txt:'Avalio o impacto antes de aceitar a mudança'}]},
+  { id:26, bloco:'acao', label:'Como você age', q:'Seu estilo de comunicação natural é:', tipo:'opcoes', opts:[
+    {t:'D', txt:'Direto e objetivo — vou ao ponto'},{t:'I', txt:'Expressivo e animado — gosto de conversar'},
+    {t:'S', txt:'Calmo e paciente — ouço muito antes de falar'},{t:'C', txt:'Preciso e detalhado — escolho bem as palavras'}]},
+  { id:27, bloco:'acao', label:'Como você age', q:'Como você prefere trabalhar?', tipo:'opcoes', opts:[
+    {t:'D', txt:'Com autonomia e controle sobre os resultados'},{t:'I', txt:'Com pessoas, colaboração e troca constante'},
+    {t:'S', txt:'Em ambiente estável, com rotinas claras'},{t:'C', txt:'Com processos definidos e padrões de qualidade'}]},
+  { id:28, bloco:'acao', label:'Como você age', q:'O que mais te incomoda no ambiente de trabalho?', tipo:'opcoes', opts:[
+    {t:'D', txt:'Lentidão, burocracia e falta de autonomia'},{t:'I', txt:'Ambientes frios, sem conexão humana'},
+    {t:'S', txt:'Instabilidade, mudanças constantes e falta de clareza'},{t:'C', txt:'Falta de padrão, erros repetidos e imprecisão'}]},
+  { id:29, bloco:'acao', label:'Como você age', q:'Em situações de conflito profissional, você:', tipo:'opcoes', opts:[
+    {t:'D', txt:'Enfrenta diretamente e busca resolução rápida'},{t:'I', txt:'Tenta persuadir e encontrar um meio-termo'},
+    {t:'S', txt:'Cede para manter a harmonia, mesmo que discorde'},{t:'C', txt:'Apresenta os fatos e argumenta logicamente'}]},
+  { id:30, bloco:'acao', label:'Como você age', q:'Quando recebe um feedback negativo, você:', tipo:'opcoes', opts:[
+    {t:'D', txt:'Avalia se faz sentido e segue em frente'},{t:'I', txt:'Leva pro lado emocional mas supera rápido'},
+    {t:'S', txt:'Absorve internamente e reflete com calma'},{t:'C', txt:'Analisa em detalhe e se cobra para melhorar'}]},
+  { id:31, bloco:'acao', label:'Como você age', q:'Sua postura diante de regras e normas é:', tipo:'opcoes', opts:[
+    {t:'D', txt:'As questiono se não fazem sentido pra mim'},{t:'I', txt:'As sigo se forem razoáveis, mas com flexibilidade'},
+    {t:'S', txt:'As respeito — gosto de saber o que se espera'},{t:'C', txt:'As sigo rigorosamente — existem por uma razão'}]},
+
+  // NEUROPSICANÁLISE
+  { id:32, bloco:'origem', label:'A origem de quem você é', q:'Quando sente que vai decepcionar alguém importante, o que costuma fazer?', tipo:'opcoes', opts:[
+    {t:'retirada', txt:'Me afasto ou me isolo para evitar o momento'},{t:'supercomp', txt:'Compenso fazendo mais do que deveria'},
+    {t:'minimiz', txt:'Minimizo internamente para não sentir tanto'},{t:'confronto', txt:'Prefiro confrontar antes que a situação piore'}]},
+  { id:33, bloco:'origem', label:'A origem de quem você é', q:'Você consegue identificar algo que sabe que deveria enfrentar mas continua adiando?', tipo:'texto',
+    placeholder:'Pode ser uma conversa, uma decisão, um sentimento... escreva o que vier' },
+  { id:34, bloco:'origem', label:'A origem de quem você é', q:'Como eram os cuidadores principais da sua infância em relação ao afeto?', tipo:'opcoes', opts:[
+    {t:'seguro', txt:'Presentes, carinhosos e consistentes'},{t:'ansioso', txt:'Imprevisíveis — às vezes próximos, às vezes distantes'},
+    {t:'evitativo', txt:'Distantes ou pouco expressivos emocionalmente'},{t:'emaranhado', txt:'Muito presentes — às vezes de forma sufocante'},
+    {t:'complexo', txt:'A situação era complexa — difícil de classificar'}]},
+  { id:35, bloco:'origem', label:'A origem de quem você é', q:'Você consegue identificar algum padrão que se repete nos seus relacionamentos importantes?', tipo:'texto',
+    placeholder:'Por exemplo: sempre me afasto quando fico próximo, escolho pessoas que precisam de ajuda...' },
+  { id:36, bloco:'origem', label:'A origem de quem você é', q:'Quando algo te machuca profundamente, você costuma:', tipo:'opcoes', opts:[
+    {t:'racionalizacao', txt:'Encontrar uma explicação lógica para não sentir tanto'},{t:'projecao', txt:'Perceber que os outros estão agindo de forma estranha'},
+    {t:'repressao', txt:'Guardar para mim e tentar não pensar mais nisso'},{t:'elaboracao', txt:'Processar o que sinto até conseguir digerir'}]},
+  { id:37, bloco:'origem', label:'A origem de quem você é', q:'Com que frequência você sente que suas reações são maiores do que a situação justifica?', tipo:'escala',
+    labelMin:'Raramente', labelMax:'Com muita frequência' },
+  { id:38, bloco:'origem', label:'A origem de quem você é', q:'Como você se relaciona com o prazer e o descanso?', tipo:'opcoes', opts:[
+    {t:'a', txt:'Me permito com facilidade — sei que mereço'},{t:'b', txt:'Me permito, mas com certa culpa ou inquietação'},
+    {t:'c', txt:'Tenho dificuldade — sinto que preciso produzir primeiro'},{t:'d', txt:'Evito — o ócio me deixa ansioso(a) ou vazio(a)'}]},
+  { id:39, bloco:'origem', label:'A origem de quem você é', q:'Quando alguém te elogia genuinamente, você:', tipo:'opcoes', opts:[
+    {t:'a', txt:'Recebo bem — consigo absorver e agradecer'},{t:'b', txt:'Fico contente, mas rapidamente minimizo'},
+    {t:'c', txt:'Fico desconfiado(a) — questiono a intenção'},{t:'d', txt:'Sinto desconforto — não sei bem como reagir'}]},
+  { id:40, bloco:'origem', label:'A origem de quem você é', q:'Existe algo que você faz repetidamente e que sabe que não te faz bem, mas não consegue parar?', tipo:'texto',
+    placeholder:'Pode ser um comportamento, uma forma de reagir, um pensamento recorrente...' },
+  { id:41, bloco:'origem', label:'A origem de quem você é', q:'Como você lida com a ideia de pedir ajuda?', tipo:'opcoes', opts:[
+    {t:'a', txt:'Peço naturalmente quando preciso'},{t:'b', txt:'Peço, mas com certo custo emocional'},
+    {t:'c', txt:'Tenho dificuldade — prefiro resolver sozinho(a)'},{t:'d', txt:'Evito ao máximo — pedir ajuda me parece fraqueza'}]},
+  { id:42, bloco:'origem', label:'A origem de quem você é', q:'Quando você imagina o futuro, o que predomina?', tipo:'opcoes', opts:[
+    {t:'a', txt:'Otimismo — vejo possibilidades e me animo'},{t:'b', txt:'Esperança com ansiedade — quero acreditar, mas temo'},
+    {t:'c', txt:'Realismo — analiso cenários prováveis sem ilusão'},{t:'d', txt:'Preocupação — o futuro me gera mais medo que esperança'}]},
+  { id:43, bloco:'origem', label:'A origem de quem você é', q:'Qual frase ressoa mais com a sua experiência interna?', tipo:'opcoes', opts:[
+    {t:'a', txt:'Nunca sou suficiente, não importa o quanto faça'},{t:'b', txt:'Se eu mostrar quem realmente sou, vão me rejeitar'},
+    {t:'c', txt:'Preciso estar sempre no controle para me sentir seguro(a)'},{t:'d', txt:'No fundo, tenho medo de que algo ruim sempre aconteça'}]},
+
+  // FECHAMENTO
+  { id:44, bloco:'fechamento', label:'Quase lá', q:'Se você pudesse mudar uma coisa em você amanhã, o que seria?', tipo:'texto',
+    placeholder:'Escreva livremente — não existe resposta errada' },
+  { id:45, bloco:'fechamento', label:'Quase lá', q:'Qual é o seu maior sonho que você ainda não se deu permissão de perseguir de verdade?', tipo:'texto',
+    placeholder:'Pode ser algo grande ou algo simples — o que importa é que é seu' },
+  { id:46, bloco:'fechamento', label:'Quase lá', q:'O que você precisa acreditar sobre si mesmo(a) para que esse sonho se torne possível?', tipo:'texto',
+    placeholder:'Por exemplo: que sou capaz, que mereço, que é possível...' },
+  { id:47, bloco:'fechamento', label:'Quase lá', q:'Como você prefere receber feedbacks difíceis?', tipo:'opcoes', opts:[
+    {t:'a', txt:'Diretamente — prefiro saber logo'},{t:'b', txt:'Com cuidado e acolhimento'},
+    {t:'c', txt:'Por escrito — processo melhor assim'},{t:'d', txt:'Em conversa — preciso sentir a presença'}]},
+  { id:48, bloco:'fechamento', label:'Quase lá', q:'Tem algo importante sobre você que não foi perguntado e que acha relevante que saibamos?', tipo:'texto',
+    placeholder:'Este espaço é seu — use-o como quiser', obrigatorio:false },
+  { id:49, bloco:'fechamento', label:'Quase lá', q:'O que você acredita que bloqueia suas conquistas — das mais simples às mais complexas?', tipo:'texto',
+    placeholder:'Pode ser um pensamento, um medo, um padrão... escreva o que vier' },
+  { id:50, bloco:'fechamento', label:'Quase lá', q:'Se você olhar para a sua história com carinho, existe alguma experiência que acredita ter moldado muito quem você é hoje — de forma que talvez ainda sinta?', tipo:'texto',
+    placeholder:'Não precisa ser um grande evento — às vezes é algo sutil que ficou' },
+  { id:51, bloco:'fechamento', label:'Quase lá', q:'Se as pessoas que mais te amam pudessem te dar uma única mensagem, o que você acha que diriam?', tipo:'texto',
+    placeholder:'Escreva o que seu coração sente que elas diriam' },
+];
+
+const TOTAL = PERGUNTAS.length;
+let idx = 0;
+let respostas = {};
+let cadastro = {};
+let respostaAtual = null;
+
+// ═══════════════════════════════════════════════════
+// NAVEGAÇÃO
+// ═══════════════════════════════════════════════════
+
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  el.classList.remove('fade-in');
+  void el.offsetWidth;
+  el.classList.add('fade-in');
+}
+
+function validarCadastro() {
+  const nome = document.getElementById('nome').value.trim();
+  const apelido = document.getElementById('apelido').value.trim();
+  const idade = document.getElementById('idade').value;
+  const ec = document.getElementById('estado_civil').value;
+  const filhos = document.getElementById('filhos').value;
+  if (!nome || !apelido || !idade || !ec || !filhos) {
+    alert('Por favor, preencha todos os campos obrigatórios.');
+    return;
+  }
+  cadastro = {
+    nome, apelido, idade,
+    estado_civil: ec, filhos,
+    motivacao: document.getElementById('motivacao').value.trim()
+  };
+  idx = 0;
+  renderPergunta();
+  go('s-perguntas');
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER PERGUNTAS
+// ═══════════════════════════════════════════════════
+
+const CORES_BLOCO = {
+  natureza:  { bg:'#FFF5F0', cor:'#8B3A1D' },
+  motivacao: { bg:'#FFF8ED', cor:'#7A4510' },
+  acao:      { bg:'#F0FBF6', cor:'#0F5C3A' },
+  origem:    { bg:'#F3F2FE', cor:'#3C3489' },
+  fechamento:{ bg:'#FDF0F5', cor:'#7A2848' },
+};
+
+function renderPergunta() {
+  const p = PERGUNTAS[idx];
+  const pct = Math.round(((idx + 1) / TOTAL) * 100);
+  document.getElementById('prog-perguntas').style.width = pct + '%';
+  document.getElementById('step-label').textContent = `${idx + 1} de ${TOTAL}`;
+  respostaAtual = respostas[p.id] || null;
+
+  const cor = CORES_BLOCO[p.bloco] || CORES_BLOCO.natureza;
+  let html = `
+    <div class="block-chip" style="background:${cor.bg};color:${cor.cor};border-color:${cor.bg};">${p.label}</div>
+    <div class="q-num">Pergunta ${idx + 1}</div>
+    <div class="q-text">${p.q}</div>
+  `;
+
+  if (p.tipo === 'opcoes') {
+    html += p.opts.map(o => `
+      <button class="opt ${respostaAtual === o.t ? 'sel' : ''}" onclick="selecionarOpt(this, '${o.t}')">
+        <div class="opt-radio"></div>${o.txt}
+      </button>`).join('');
+  } else if (p.tipo === 'texto') {
+    html += `<textarea class="inp inp-textarea" id="inp-texto" style="min-height:100px;"
+      placeholder="${p.placeholder || ''}"
+      oninput="selecionarTexto(this)">${respostaAtual || ''}</textarea>`;
+  } else if (p.tipo === 'escala') {
+    html += `<div class="scale-wrap">`;
+    for (let i = 1; i <= 5; i++) {
+      html += `<button class="scale-btn ${respostaAtual == i ? 'sel' : ''}" onclick="selecionarEscala(this, ${i})">${i}</button>`;
+    }
+    html += `</div><div class="scale-labels"><span>${p.labelMin}</span><span>${p.labelMax}</span></div>`;
+  }
+
+  document.getElementById('q-body').innerHTML = html;
+
+  const btn = document.getElementById('btn-continuar');
+  const obrig = p.obrigatorio !== false;
+  btn.disabled = obrig ? !respostaAtual : false;
+  if (!obrig) btn.disabled = false;
+}
+
+function selecionarOpt(btn, val) {
+  btn.closest('#q-body').querySelectorAll('.opt').forEach(o => o.classList.remove('sel'));
+  btn.classList.add('sel');
+  respostaAtual = val;
+  respostas[PERGUNTAS[idx].id] = val;
+  document.getElementById('btn-continuar').disabled = false;
+}
+
+function selecionarTexto(el) {
+  respostaAtual = el.value.trim();
+  respostas[PERGUNTAS[idx].id] = respostaAtual;
+  const obrig = PERGUNTAS[idx].obrigatorio !== false;
+  document.getElementById('btn-continuar').disabled = obrig ? !respostaAtual : false;
+}
+
+function selecionarEscala(btn, val) {
+  btn.closest('.scale-wrap').querySelectorAll('.scale-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  respostaAtual = val;
+  respostas[PERGUNTAS[idx].id] = val;
+  document.getElementById('btn-continuar').disabled = false;
+}
+
+function avancarPergunta() {
+  if (idx < TOTAL - 1) {
+    idx++;
+    renderPergunta();
+    document.getElementById('q-body').classList.remove('fade-in');
+    void document.getElementById('q-body').offsetWidth;
+    document.getElementById('q-body').classList.add('fade-in');
+  } else {
+    iniciarGeracao();
+  }
+}
+
+function voltarPergunta() {
+  if (idx > 0) {
+    idx--;
+    renderPergunta();
+  } else {
+    go('s-cadastro');
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// SCORING
+// ═══════════════════════════════════════════════════
+
+function calcularScores() {
+  // Temperamento
+  const temp = { A:0, B:0, C:0, D:0 };
+  for (let i = 1; i <= 12; i++) {
+    const r = respostas[i];
+    if (r && temp[r] !== undefined) temp[r]++;
+  }
+  const totalTemp = temp.A + temp.B + temp.C + temp.D || 1;
+  const temperamento = {
+    colerico: Math.round((temp.A / totalTemp) * 100),
+    melancolico: Math.round((temp.B / totalTemp) * 100),
+    fleumatico: Math.round((temp.C / totalTemp) * 100),
+    sanguineo: Math.round((temp.D / totalTemp) * 100),
+  };
+
+  // Eneagrama
+  const enea = {};
+  for (let i = 1; i <= 9; i++) enea[i] = 0;
+  for (let i = 13; i <= 21; i++) {
+    const r = respostas[i];
+    if (r && enea[r] !== undefined) enea[r]++;
+  }
+  let tipoMax = '4', maxVal = -1;
+  for (const [k, v] of Object.entries(enea)) {
+    if (v > maxVal) { maxVal = v; tipoMax = k; }
+  }
+
+  // DISC
+  const disc = { D:0, I:0, S:0, C:0 };
+  for (let i = 22; i <= 31; i++) {
+    const r = respostas[i];
+    if (r && disc[r] !== undefined) disc[r]++;
+  }
+  const totalDisc = disc.D + disc.I + disc.S + disc.C || 1;
+  const discPct = {
+    D: Math.round((disc.D / totalDisc) * 100),
+    I: Math.round((disc.I / totalDisc) * 100),
+    S: Math.round((disc.S / totalDisc) * 100),
+    C: Math.round((disc.C / totalDisc) * 100),
+  };
+
+  // Vínculo
+  const vinculo = respostas[34] || 'complexo';
+  // Mecanismo
+  const mecanismo = respostas[32] || 'elaboracao';
+
+  return { temperamento, eneagrama: tipoMax, disc: discPct, vinculo, mecanismo };
+}
+
+// ═══════════════════════════════════════════════════
+// GERAÇÃO DO RELATÓRIO
+// ═══════════════════════════════════════════════════
+
+const NOMES_TEMP = {
+  colerico: { nome: 'Impulso', desc: 'Determinação, ação, liderança natural' },
+  melancolico: { nome: 'Profundidade', desc: 'Sensibilidade, análise, precisão emocional' },
+  fleumatico: { nome: 'Equilíbrio', desc: 'Constância, paciência, presença estável' },
+  sanguineo: { nome: 'Conexão', desc: 'Leveza, entusiasmo, calor relacional' },
+};
+const CORES_TEMP = {
+  colerico: '#D85A30', melancolico: '#7F77DD', fleumatico: '#1D9E75', sanguineo: '#BA7517'
+};
+
+const MOTIVACOES_ENEA = {
+  '1':'Busca por integridade','2':'Busca por amor e conexão','3':'Busca por reconhecimento',
+  '4':'Busca por autenticidade','5':'Busca por conhecimento','6':'Busca por segurança',
+  '7':'Busca por liberdade','8':'Busca por força e autonomia','9':'Busca por paz interior'
+};
+
+const ESTILOS_DISC = {
+  D:'Estilo direto e assertivo', I:'Estilo influente e expressivo',
+  S:'Estilo estável e acolhedor', C:'Estilo analítico e criterioso'
+};
+
+function discDominante(disc) {
+  return Object.entries(disc).sort((a,b) => b[1]-a[1])[0][0];
+}
+
+async function iniciarGeracao() {
+  go('s-loading');
+  const msgs = [
+    ['Lendo suas respostas...', 'Estamos construindo algo que foi feito especialmente para você.'],
+    ['Cruzando seus padrões...', 'Cada resposta revela uma camada única do seu perfil.'],
+    ['Construindo seu mapa...', 'Conectando sua natureza com sua história.'],
+    ['Redigindo seu relatório...', 'A narrativa está tomando forma agora.'],
+    ['Quase pronto...', 'Seu mapa está sendo finalizado com cuidado.'],
+  ];
+  let mi = 0;
+  const iv = setInterval(() => {
+    mi = (mi + 1) % msgs.length;
+    document.getElementById('loading-msg').textContent = msgs[mi][0];
+    document.getElementById('loading-sub').textContent = msgs[mi][1];
+  }, 2200);
+
+  const scores = calcularScores();
+
+  try {
+    const relatorio = await gerarRelatorioIA(scores);
+    clearInterval(iv);
+    renderResultado(scores, relatorio);
+    go('s-resultado');
+  } catch(e) {
+    clearInterval(iv);
+    const relatorio = gerarRelatorioFallback(scores);
+    renderResultado(scores, relatorio);
+    go('s-resultado');
+  }
+}
+
+async function gerarRelatorioIA(scores) {
+  // SUBSTITUA pela sua API key da Anthropic
+  // Em produção: nunca exponha a chave no frontend — use um backend/serverless function
+  const ANTHROPIC_KEY = 'SUA_API_KEY_AQUI';
+
+  const dd = discDominante(scores.disc);
+  const tempOrdenado = Object.entries(scores.temperamento).sort((a,b)=>b[1]-a[1]);
+
+  const prompt = `Você é o motor do Mapa de Autoconhecimento. Escreva o relatório personalizado para ${cadastro.apelido}.
+
+DADOS DO PERFIL:
+- Nome: ${cadastro.nome} (chame de ${cadastro.apelido})
+- Idade: ${cadastro.idade} anos | Estado civil: ${cadastro.estado_civil} | Filhos: ${cadastro.filhos}
+- Por que veio: "${cadastro.motivacao || 'não informado'}"
+
+TEMPERAMENTO:
+${tempOrdenado.map(([k,v]) => `- ${NOMES_TEMP[k].nome}: ${v}%`).join('\n')}
+
+MOTIVAÇÃO CENTRAL: ${MOTIVACOES_ENEA[scores.eneagrama]}
+ESTILO DE AÇÃO: ${ESTILOS_DISC[dd]}
+VÍNCULO DE ORIGEM: ${scores.vinculo}
+PADRÃO DE DEFESA: ${scores.mecanismo}
+
+RESPOSTAS ABERTAS:
+- O que bloqueia conquistas: "${respostas[49] || ''}"
+- Experiência formativa: "${respostas[50] || ''}"
+- O que as pessoas que ama diriam: "${respostas[51] || ''}"
+- Maior sonho: "${respostas[45] || ''}"
+- O que precisa acreditar: "${respostas[46] || ''}"
+- O que mudaria amanhã: "${respostas[44] || ''}"
+- Padrão nos relacionamentos: "${respostas[35] || ''}"
+
+REGRAS ABSOLUTAS:
+1. Tom afirmativo — sem perguntas retóricas
+2. Use sempre "você"
+3. 3 a 4 parágrafos por seção com espaçamento entre eles
+4. Zero jargão técnico — sem "eneagrama", "DISC", "vínculo", "mecanismo", "repressão"
+5. Nunca mencione questionário, algoritmo ou IA
+6. Termine cada seção abrindo — nunca concluindo
+7. Linguagem acolhedora, profunda, sem diagnóstico
+
+Escreva EXATAMENTE neste formato JSON (sem markdown, sem texto fora do JSON):
+{
+  "quem_voce_e": "texto aqui com 3-4 parágrafos separados por \\n\\n",
+  "origem_padroes": "texto aqui com 3-4 parágrafos separados por \\n\\n",
+  "pontos_fortes": [
+    {"nome": "Nome do ponto forte", "texto": "Explicação em 2-3 frases"},
+    {"nome": "Nome do ponto forte", "texto": "Explicação em 2-3 frases"},
+    {"nome": "Nome do ponto forte", "texto": "Explicação em 2-3 frases"}
+  ],
+  "pontos_atencao": [
+    {"nome": "Nome do ponto", "texto": "Explicação em 2-3 frases"},
+    {"nome": "Nome do ponto", "texto": "Explicação em 2-3 frases"}
+  ],
+  "carta": "carta completa aqui com parágrafos separados por \\n\\n"
+}`;
+
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 4000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+
+  const data = await res.json();
+  const text = data.content[0].text;
+  return JSON.parse(text.replace(/```json|```/g, '').trim());
+}
+
+function gerarRelatorioFallback(scores) {
+  const nome = cadastro.apelido;
+  const tempTop = Object.entries(scores.temperamento).sort((a,b)=>b[1]-a[1])[0];
+  const nomeTemp = NOMES_TEMP[tempTop[0]].nome;
+  return {
+    quem_voce_e: `${nome}, você chegou ao mundo com uma forma única de perceber e atravessar a vida. Seu perfil revela alguém com ${nomeTemp.toLowerCase()} como característica central — e isso molda não só como você age, mas como você sente e se relaciona com o mundo ao seu redor.\n\nEssa combinação de natureza e história cria em você uma pessoa de rara complexidade. Há camadas em você que poucas pessoas conseguem acessar — e isso tem um valor imenso, mesmo que às vezes pareça peso.\n\nO que move você por dentro vai muito além do que aparece por fora. Existe uma busca autêntica em você — por sentido, por conexão, por algo que valha a pena. E essa busca é a sua força mais genuína.\n\nO mundo ao seu redor sente sua presença de uma forma que você talvez ainda não tenha dimensionado completamente. Você importa — da forma mais real e concreta que existe.`,
+    origem_padroes: `Cada padrão que você carrega hoje teve uma origem. Não nasceu do nada — foi uma resposta inteligente a um contexto que existiu. E por mais que esse contexto tenha mudado, parte de você ainda responde como se ele estivesse lá.\n\nO que você identificou sobre sua história revela alguém que aprendeu cedo certas formas de se proteger. Essas formas funcionaram — e ainda funcionam em alguns momentos. Mas em outros, elas chegam antes de você precisar delas.\n\nReconhecer isso não é uma fraqueza. É o começo de algo diferente. Quando você consegue ver o padrão, ele já não tem o mesmo poder sobre você.\n\nVocê está nesse reconhecimento agora. E isso, por si só, já é um movimento em direção a uma vida mais sua.`,
+    pontos_fortes: [
+      { nome: 'Profundidade genuína', texto: 'Você percebe o que a maioria passa reto. Essa capacidade de ir fundo é rara e valiosa — nas relações, no trabalho, na forma como você entende o mundo.' },
+      { nome: 'Resiliência real', texto: 'Você já atravessou mais do que as pessoas ao seu redor imaginam. E seguiu. Essa força silenciosa é sua — ninguém pode tirar.' },
+      { nome: 'Presença que marca', texto: 'As pessoas que te conhecem de verdade não esquecem você. Há algo em você que fica — e isso tem um valor imenso nas relações que importam.' }
+    ],
+    pontos_atencao: [
+      { nome: 'O peso do que não é dito', texto: 'Você tende a guardar mais do que expressa. Com o tempo, o que não é dito ocupa um espaço que deveria ser livre. Deixar sair — com as pessoas certas — é um passo que só você pode dar.' },
+      { nome: 'A espera pelo momento certo', texto: 'Você sabe o que quer, mas às vezes espera condições que nunca chegam perfeitas. O momento certo muitas vezes é o momento possível.' }
+    ],
+    carta: `Para você, ${nome}.\n\nVocê chegou até aqui. E isso já diz muito sobre quem você é — porque esse caminho pede coragem de um tipo específico: a coragem de se olhar.\n\nO que esse mapa mostrou não é tudo que você é. É um espelho de alguns ângulos — os mais consistentes, os mais presentes, os que mais moldam sua forma de estar no mundo. E esses ângulos revelam alguém de uma riqueza interna que merece ser vista.\n\nVocê carrega coisas que ainda não se permitiu nomear. Sonhos que ficaram esperando o momento certo. Partes suas que pediram silêncio por tempo demais. Este mapa não resolve isso — mas aponta. E apontar já é muito.\n\n${respostas[51] ? `As pessoas que mais te amam diriam: "${respostas[51]}". Deixa essa mensagem pousar. Porque elas enxergam em você algo que você ainda está aprendendo a enxergar em si mesmo(a).` : 'As pessoas que mais te amam veem em você algo que você ainda está aprendendo a ver em si mesmo(a). Confie mais nesse reflexo.'}\n\nO autoconhecimento não é uma linha reta. É uma espiral — você sempre volta ao mesmo ponto, mas de um lugar diferente, mais alto, com mais luz. Você está nessa espiral agora.\n\nCom cuidado,\nA equipe do Mapa de Autoconhecimento`
+  };
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER RESULTADO
+// ═══════════════════════════════════════════════════
+
+function renderResultado(scores, rel) {
+  const nome = cadastro.apelido;
+  const data = new Date().toLocaleDateString('pt-BR', { day:'numeric', month:'long', year:'numeric' });
+  const tempOrd = Object.entries(scores.temperamento).sort((a,b)=>b[1]-a[1]);
+  const dd = discDominante(scores.disc);
+  const motivacao = MOTIVACOES_ENEA[scores.eneagrama];
+  const estiloAcao = ESTILOS_DISC[dd];
+
+  const tempBarras = tempOrd.map(([k,v]) => `
+    <div class="temp-item">
+      <div class="temp-top">
+        <div><div class="temp-name">${NOMES_TEMP[k].nome}</div><div class="temp-desc">${NOMES_TEMP[k].desc}</div></div>
+        <div class="temp-pct">${v}%</div>
+      </div>
+      <div class="bar-track"><div class="bar-fill" data-w="${v}" style="background:${CORES_TEMP[k]};"></div></div>
+    </div>`).join('');
+
+  const pontosFortes = rel.pontos_fortes.map(p => `
+    <div class="strength-item">
+      <div class="strength-name">${p.nome}</div>
+      <div class="strength-body">${p.texto}</div>
+    </div>`).join('');
+
+  const pontosAtencao = rel.pontos_atencao.map(p => `
+    <div class="strength-item">
+      <div class="strength-name">${p.nome}</div>
+      <div class="strength-body">${p.texto}</div>
+    </div>`).join('');
+
+  const cartaHTML = rel.carta.split('\n\n').map(p => `<p>${p}</p>`).join('');
+  const quemHTML = rel.quem_voce_e.split('\n\n').map(p => `<p style="margin-bottom:14px;font-size:14px;color:var(--mid);line-height:1.8;">${p}</p>`).join('');
+  const origemHTML = rel.origem_padroes.split('\n\n').map(p => `<p style="margin-bottom:14px;font-size:14px;color:var(--mid);line-height:1.8;">${p}</p>`).join('');
+
+  document.getElementById('s-resultado').innerHTML = `
+    <div style="overflow-y:auto;flex:1;">
+
+      <div class="result-cover fade-in">
+        <div class="eyebrow">Mapa de Autoconhecimento</div>
+        <div class="result-name">${nome}</div>
+        <div class="result-date">${data}</div>
+        <div class="result-chips">
+          <span class="result-chip">${NOMES_TEMP[tempOrd[0][0]].nome} dominante</span>
+          <span class="result-chip">${motivacao}</span>
+          <span class="result-chip">${estiloAcao}</span>
+        </div>
+      </div>
+
+      <div class="result-section">
+        <div class="eyebrow">Como você é por natureza</div>
+        <div class="result-section-title">Seu perfil</div>
+        ${tempBarras}
+        <div class="insight-card">
+          <div class="insight-label">Síntese do seu mapa</div>
+          <div class="insight-text">${NOMES_TEMP[tempOrd[0][0]].nome} de ${tempOrd[0][1]}% — combinada com ${motivacao.toLowerCase()}. Uma presença que deixa marca.</div>
+        </div>
+      </div>
+
+      <div class="result-section">
+        <div class="eyebrow">Seção 01</div>
+        <div class="result-section-title">Quem você é</div>
+        ${quemHTML}
+      </div>
+
+      <div class="result-section">
+        <div class="eyebrow">Seção 02</div>
+        <div class="result-section-title">A origem dos seus padrões</div>
+        ${origemHTML}
+      </div>
+
+      <div class="result-section">
+        <div class="eyebrow">Seção 03</div>
+        <div class="result-section-title">Seus pontos fortes reais</div>
+        ${pontosFortes}
+      </div>
+
+      <div class="result-section">
+        <div class="eyebrow">Seção 04</div>
+        <div class="result-section-title">O que pede atenção</div>
+        ${pontosAtencao}
+      </div>
+
+      <div class="result-section">
+        <div class="eyebrow">Carta de encerramento</div>
+        <div class="result-section-title">Para você, ${nome}</div>
+        <div class="letter-wrap">
+          <div class="letter-body">${cartaHTML}</div>
+        </div>
+      </div>
+
+      <div style="padding:24px;">
+        <button class="btn-main" onclick="compartilhar()">Presenteie alguém que você ama</button>
+        <button class="share-btn" onclick="window.print()">Salvar relatório</button>
+      </div>
+
+    </div>`;
+
+  // Animar barras
+  setTimeout(() => {
+    document.querySelectorAll('.bar-fill').forEach(b => {
+      b.style.width = b.dataset.w + '%';
+    });
+  }, 300);
+}
+
+function compartilhar() {
+  const texto = `Acabei de receber meu Mapa de Autoconhecimento e foi incrível. Você precisa fazer o seu também 👇`;
+  if (navigator.share) {
+    navigator.share({ title: 'Mapa de Autoconhecimento', text: texto, url: window.location.href });
+  } else {
+    navigator.clipboard.writeText(texto + '\n' + window.location.href);
+    alert('Link copiado! Compartilhe com quem você ama.');
+  }
+}
+</script>
+</body>
+</html>
